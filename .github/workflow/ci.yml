@@ -1,0 +1,50 @@
+name: LUMIERE BEAUTY CI
+
+# Run the workflow whenever code is pushed
+# or a pull request is created for main
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  validate:
+    name: Validate Website
+    runs-on: ubuntu-latest
+
+    steps:
+      # Step 1: Get the project source code
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Step 2: Set up Node.js
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      # Step 3: Check that required files exist
+      - name: Check required files
+        run: |
+          test -f index.html
+          test -f style.css
+          test -f script.js
+          echo "All required files exist!"
+
+      # Step 4: Check basic HTML structure
+      - name: Validate HTML structure
+        run: |
+          grep -qi '<!DOCTYPE html>' index.html
+          grep -qi '<html' index.html
+          grep -qi '</html>' index.html
+          echo "HTML structure check passed!"
+
+      # Step 5: Check JavaScript syntax
+      - name: Validate JavaScript
+        run: |
+          node --check script.js
+          echo "JavaScript syntax check passed!"
